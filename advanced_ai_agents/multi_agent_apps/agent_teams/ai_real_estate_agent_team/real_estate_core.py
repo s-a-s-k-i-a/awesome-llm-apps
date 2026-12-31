@@ -181,9 +181,10 @@ def run_property_analysis(
     }
 
 
+# Only accept a trailing unit (optionally followed by USD) to avoid matching Thousand Oaks.
 PRICE_RE = re.compile(
     r"\$?\s*([0-9]{1,3}(?:,[0-9]{3})+(?:\.[0-9]+)?|[0-9]+(?:\.[0-9]+)?)"
-    r"\s*(thousand|million|billion|[kmb])?\b",
+    r"\s*([kmb]|(?:thousand|million|billion)(?=(?:\s+USD)?\s*$))?\b",
     re.IGNORECASE,
 )
 PRICE_MULTIPLIERS = {

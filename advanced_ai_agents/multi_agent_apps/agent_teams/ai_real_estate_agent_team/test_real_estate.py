@@ -79,21 +79,19 @@ def test_average_price_parses_abbreviated_and_formatted_currencies():
     assert core._average_price([{"price": "Price not available"}]) == "N/A"
 
 
-@pytest.mark.parametrize(
-    "price, expected",
-    [
-        ("$800 thousand", "$800,000"),
-        ("$1.2 million", "$1,200,000"),
-        ("$1.25 BILLION", "$1,250,000,000"),
-    ],
-)
-def test_average_price_recognizes_spelled_out_units(price, expected):
-    assert core._average_price([{"price": price}]) == expected
+def test_average_price_with_written_units():
+    assert core._parse_price("$800 thousand") == 800_000
+    assert core._parse_price("$1,250 thousand") == 1_250_000
+    assert core._parse_price("$1.2 million USD") == 1_200_000
+    assert core._parse_price("$1.25 BILLION") == 1_250_000_000
+    assert core._average_price([{"price": "$1.2 million"}, {"price": "$800K"}]) == "$1,000,000"
 
 
-def test_average_price_mixes_full_words_and_abbreviations():
-    listings = [{"price": "$1.2 million"}, {"price": "$800K"}, {"price": "Price not available"}]
-    assert core._average_price(listings) == "$1,000,000"
+def test_average_price_keeps_place_names_out_of_the_amount():
+    prices = ["$650,000 Thousand Oaks", "$1,200,000 Thousand Oaks"]
+    assert [core._parse_price(price) for price in prices] == [650_000, 1_200_000]
+    assert core._parse_price("$725,000 Million Dollar Way") == 725_000
+    assert core._average_price([{"price": price} for price in prices]) == "$925,000"
 
 
 def test_search_urls_stay_well_formed_without_state():
